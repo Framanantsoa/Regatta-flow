@@ -1,0 +1,12 @@
+.rf-hero-sea {
+  background: linear-gradient(135deg, #071e36 0%, #0369a1 60%, #06b6d4 100%);
+  border-radius: 16px;
+}
+
+.rf-hero-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
