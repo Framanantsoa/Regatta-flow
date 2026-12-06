@@ -1,17 +1,55 @@
-INSERT INTO genders (gender_name) VALUES 
-('Man'), ('Woman');
-
 INSERT INTO categories (category_name) VALUES
-('Mini'), ('Standard'), ('Maxi');
+('Mini'), 
+('Standard'), 
+('Maxi');
+
 
 INSERT INTO points (point_value) VALUES
-(15), (10), (8), (5), (2);
+(25),
+(18),
+(15),
+(12),
+(10),
+(8),
+(6),
+(4),
+(2),
+(1);
+
 
 INSERT INTO ports (port_name, image_url) VALUES
-('Port Louis (Mauritius)', '/ports/1-port-louis.webp'),
-('Grand Baie (Mauritius)', '/ports/1-grand-baie.webp'),
-('Victoria (Seychelles)', '/ports/2-victoria.webp'),
-('Eden Island (Seychelles)', '/ports/2-eden-island.webp'),
-('Le Port (Reunion)', '/ports/3-le-port.webp'),
-('Saint-Gilles (Reunion)', '/ports/3-saint-gilles.webp');
+('Manangareza River Port', '/ports/manangareza.webp'),
+('Tapakala Pier', '/ports/tapakala.webp'),
+('Ambodisaina Quay', '/ports/ambodisaina.webp'),
+('Ivondro Pier', '/ports/ivondro.webp'),
+('Manambato Pier', '/ports/manambato.webp'),
+('Akanin''ny Nofy Dock', '/ports/akanin-ny-nofy.webp');
 
+
+INSERT INTO port_distances (port_a_id, port_b_id, distance_nm) VALUES
+-- Sprint & medium pairs (0.81 NM – 2.43 NM | 1.50 km – 4.50 km)
+(1, 2, 0.81), -- Manangareza <-> Tapakala (1.50 km)
+(1, 3, 1.78), -- Manangareza <-> Ambodisaina (3.30 km)
+(1, 4, 3.08), -- Manangareza <-> Ivondro (5.70 km)
+(2, 3, 0.97), -- Tapakala <-> Ambodisaina (1.80 km)
+(2, 4, 2.27), -- Tapakala <-> Ivondro (4.20 km)
+(3, 4, 1.30), -- Ambodisaina <-> Ivondro (2.40 km)
+(5, 6, 2.43), -- Manambato <-> Akanin'ny Nofy (4.50 km)
+
+-- Cross-sector channel pairs (connecting northern river stretch to southern lake stretch)
+(1, 5, 4.86), -- Manangareza <-> Manambato (9.00 km)
+(1, 6, 4.10), -- Manangareza <-> Akanin'ny Nofy (7.60 km)
+(2, 5, 4.32), -- Tapakala <-> Manambato (8.00 km)
+(2, 6, 3.56), -- Tapakala <-> Akanin'ny Nofy (6.60 km)
+(3, 5, 3.67), -- Ambodisaina <-> Manambato (6.80 km)
+(3, 6, 2.92), -- Ambodisaina <-> Akanin'ny Nofy (5.40 km)
+(4, 5, 2.81), -- Ivondro <-> Manambato (5.20 km)
+(4, 6, 2.16); -- Ivondro <-> Akanin'ny Nofy (4.00 km)
+
+INSERT INTO seasons (season_name, season_year, start_date, end_date, status)
+VALUES
+  ('2025 Spring Regatta', 2025, '2025-02-03', '2025-02-16', 'ARCHIVED'),
+  ('2025 Autumn Championship', 2025, '2025-11-14', '2025-11-26', 'COMPLETED'),
+  ('2026 Early Regatta', 2026, '2026-05-04', '2026-05-18', 'COMPLETED'),
+  ('2026 Championship Season', 2026, '2026-11-30', '2026-12-14', 'ACTIVE'),
+  ('2027 Championship Season', 2027, '2027-03-01', '2027-03-11', 'UPCOMING');

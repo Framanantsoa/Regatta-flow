@@ -1,35 +1,33 @@
 {
-  "name": "helm-rank.backend",
+  "name": "regatta-backend",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "type-check": "tsc --noEmit",
-    "build": "npx prisma contract emit && tsc",
-    "start": "node dist/server.js",
-    "db:emit": "npx prisma contract emit",
-    "db:update": "npx prisma db update",
-    "db:migrate": "npx prisma db migrate"
+    "start": "node src/server.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "node --watch src/server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@prisma/orm-mysql": "^8.0.0-rc.25",
     "cors": "^2.8.6",
+    "date-fns": "^4.4.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "helmet": "^8.3.0",
-    "zod": "^4.6.7"
+    "mysql2": "^3.26.1",
+    "node-cron": "^4.6.0",
+    "sequelize": "^6.37.8",
+    "yup": "^1.7.1"
+  },
+  "overrides": {
+    "sequelize": {
+      "uuid": "11.1.1"
+    }
   },
   "devDependencies": {
-    "@prisma/cli-engine": "^0.10.4",
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.6",
-    "@types/node": "^26.6.11",
-    "prisma": "^8.0.0-rc.36",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "@types/cors": "^2.8.19"
   }
 }
