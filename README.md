@@ -1,6 +1,6 @@
-# HelmRank
+# RegattaFlow
 
-**HelmRank** is a web application for managing boat race schedules, finals, skippers, crews, club memberships, and live rankings. Enhanced with a lightweight machine learning pipeline for race outcome predictions.
+**RegattaFlow** is a web application for managing boat race schedules, finals, skippers, crews, club memberships, and live rankings. Enhanced with a lightweight machine learning pipeline for race outcome predictions.
 
 ---
 
