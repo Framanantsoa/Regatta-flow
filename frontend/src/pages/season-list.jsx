@@ -7,6 +7,7 @@ import { SeasonFilterBar } from '../components/ui/season-filter-bar';
 import { Pagination } from '../components/ui/pagination';
 import DataTable from '../components/table/data-table';
 import { useSeasons } from '../hooks/use-seasons.js';
+import { ErrorMessage } from '../components/ui/error.jsx';
 
 const STATUS_TAG_CLASS = {
   UPCOMING: 'is-info is-light',
@@ -166,11 +167,7 @@ export function SeasonList() {
           onReset={handleResetFilters}
         />
 
-        {error && (
-          <div className="notification is-danger is-light mb-4">
-            {error}
-          </div>
-        )}
+        {error && <ErrorMessage text={error} />}
 
         <div className="box has-background-info has-text-dark p-2 mb-5">
           <DataTable

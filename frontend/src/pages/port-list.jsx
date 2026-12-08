@@ -5,6 +5,8 @@ import { InfoModal } from '../components/ui/info-modal';
 import DataTable from '../components/table/data-table';
 import PortDistanceCard from '../components/card/port-distance-card';
 import { usePorts } from '../hooks/use-ports';
+import { ErrorMessage } from '../components/ui/error';
+import { TabTitle } from '../components/table/table-title';
 
 export function PortList() {
   const { ports, loading, error } = usePorts();
@@ -77,21 +79,13 @@ export function PortList() {
   return (
     <section className="section py-5 px-0">
       <div className="container">
-        <div className="mb-5">
-          <span className="tag is-info is-rounded has-text-link has-text-weight-semibold mb-2">
-            Course & Waypoints
-          </span>
-          <h1 className="title is-3 has-text-link-dark mb-1">Ports & Piers</h1>
-          <p className="has-text-info-dark">
-            Registered start and finish docks along the course, with live leg distance lookups.
-          </p>
-        </div>
+        <TabTitle
+         badgeText='Course & Waypoints'
+         title='Ports & Piers' 
+         subtitle='Registered start and finish docks along the course, with live leg distance lookups.'
+        />
 
-        {error && (
-          <div className="notification is-danger is-light mb-4">
-            {error}
-          </div>
-        )}
+        {error && <ErrorMessage text={error} />}
 
         <div className="box has-background-info has-text-dark p-2 mb-5">
           <DataTable

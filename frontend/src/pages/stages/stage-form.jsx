@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ArrowLeftIcon, CheckIcon } from '@heroicons/react/24/outline';
-import { Button } from '../../components/ui/button';
+import { BackButton, Button } from '../../components/ui/button';
 import { SelectInput, TextInput } from '../../components/form/form-fields';
 import { useStages } from '../../hooks/use-stages';
 import { useSeasons } from '../../hooks/use-seasons';
@@ -11,6 +11,7 @@ import {
   getBrowserTimezoneOffset,
   toDatetimeLocalValue,
 } from '../../utils/stageDate';
+import { ErrorMessage } from '../../components/ui/error';
 
 const INITIAL_FORM = {
   stage_name: '',
@@ -100,9 +101,7 @@ export function StageForm() {
         const created = await createStage(payload);
         navigate(`/stages/${created.stage_id}`);
       }
-    } catch {
-      // Server error and fieldErrors are populated in useStages
-    }
+    } catch { }
   };
 
   const seasonOptions = seasons.map((s) => ({
@@ -120,14 +119,7 @@ export function StageForm() {
       <div className="container">
         <div className="columns is-centered">
           <div className="column is-11-tablet is-10-desktop is-9-widescreen">
-            <div className="mb-4">
-              <Link to="/stages" className="button is-light is-small">
-                <span className="icon is-small">
-                  <ArrowLeftIcon />
-                </span>
-                <span>Back to Stages</span>
-              </Link>
-            </div>
+            <BackButton to="/stages" backLabel='Back to Stages' />
 
             <div className="mb-5">
               <span className="tag is-info is-light is-rounded has-text-weight-semibold mb-2">
@@ -142,9 +134,7 @@ export function StageForm() {
             </div>
 
             {(error || localError) && (
-              <div className="notification is-danger is-light mb-4">
-                {localError || error}
-              </div>
+              <ErrorMessage text={localError || error} />
             )}
 
             <form onSubmit={handleSubmit} className="box has-background-white">

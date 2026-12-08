@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/button';
 import DataTable from '../../components/table/data-table';
 import { useStages } from '../../hooks/use-stages';
 import { formatShortDatetimeEnGB } from '../../utils/stageDate';
+import { ErrorMessage } from '../../components/ui/error';
 
 const STAGE_TYPE_BADGE = {
   HEAT: 'is-info',
@@ -123,11 +124,7 @@ export function StageList() {
           </div>
         </div>
 
-        {error && (
-          <div className="notification is-danger is-light mb-4">
-            {error}
-          </div>
-        )}
+        {error && <ErrorMessage text={error} />}
 
         <div className="box has-background-info has-text-dark p-2">
           <DataTable
