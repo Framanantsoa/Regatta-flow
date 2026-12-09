@@ -158,6 +158,15 @@ ALTER TABLE ship_sponsors
     ADD COLUMN season_id INT NULL,
     ADD CONSTRAINT fk_ship_sponsors_season FOREIGN KEY (season_id) REFERENCES seasons(season_id);
 
+ALTER TABLE clubs ADD CONSTRAINT uq_clubs_club_name UNIQUE (club_name);
+
+ALTER TABLE ships ADD CONSTRAINT uq_ships_ship_name UNIQUE (ship_name),
+    MODIFY COLUMN ship_size DECIMAL(15, 2) NULL DEFAULT NULL;
+
+ALTER TABLE skippers ADD CONSTRAINT uq_skippers_skipper_name UNIQUE (skipper_name);
+
+ALTER TABLE sponsors ADD CONSTRAINT uq_sponsors_sponsor_name UNIQUE (sponsor_name);
+
 -- INDEXES
 CREATE INDEX idx_stages_deleted_at ON stages (deleted_at);
 
