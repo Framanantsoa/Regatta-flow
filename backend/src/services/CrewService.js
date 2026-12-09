@@ -149,6 +149,14 @@ export class CrewService
   // ---------------------------------------------------------------------------
   // Read queries
   // ---------------------------------------------------------------------------
+  /**
+   * Fetches all ship categories
+   * @returns {Promise<Array>}
+   */
+  async findAllShipCategories() {
+    return await Category.findAll();
+  }
+
 
   /**
    * Fetches all crews (paginated & filtered by season_id and search across skipper, club, or ship).
@@ -166,102 +174,96 @@ export class CrewService
     const offset = (page - 1) * limit;
     const searchTerm = String(filters.search ?? '').trim();
 
-    const shipWhere = {};
-    if (searchTerm) {
-      shipWhere.ship_name = { [Op.like]: `%${searchTerm}%` };
-    }
-
-    const clubWhere = {};
-    const skipperWhere = {};
-    if (searchTerm) {
-      clubWhere[Op.or] = [
-        { club_name: { [Op.like]: `%${searchTerm}%` } },
-        { '$skipper.skipper_name$': { [Op.like]: `%${searchTerm}%` } },
-        { '$ships.ship_name$': { [Op.like]: `%${searchTerm}%` } },
-      ];
-    }
-
-    const seasonWhere = {};
+    const where = {};
     if (filters.season_id) {
-      seasonWhere.season_id = Number(filters.season_id);
+        where.season_id = Number(filters.season_id);
+    }
+
+    if (searchTerm) {
+        const escaped = searchTerm.replace(/[\\%_]/g, '\\$&');
+        const pattern = { [Op.like]: `%${escaped}%` };
+
+        where[Op.or] = [
+        { '$club.club_name$': pattern },
+        { '$club.skipper.skipper_name$': pattern },
+        { '$club.ships.ship_name$': pattern },
+        ];
     }
 
     const { rows: seasonClubRows, count } = await SeasonClub.findAndCountAll({
-      where: seasonWhere,
-      include: [
+        where,
+        subQuery: false,
+        include: [
         {
-          model: Season,
-          as: 'season',
-          attributes: ['season_id', 'season_name', 'season_year', 'status'],
-          required: true,
+            model: Season,
+            as: 'season',
+            attributes: ['season_id', 'season_name', 'season_year', 'status'],
+            required: true,
         },
         {
-          model: Club,
-          as: 'club',
-          required: true,
-          where: searchTerm ? clubWhere : undefined,
-          include: [
+            model: Club,
+            as: 'club',
+            required: true,
+            include: [
             {
-              model: Skipper,
-              as: 'skipper',
-              required: false,
-              where: searchTerm ? undefined : skipperWhere,
+                model: Skipper,
+                as: 'skipper',
+                required: false,
             },
             {
-              model: ClubMember,
-              as: 'members',
-              required: false,
+                model: ClubMember,
+                as: 'members',
+                required: false,
             },
             {
-              model: Ship,
-              as: 'ships',
-              required: false,
-              where: searchTerm ? undefined : shipWhere,
-              include: [
+                model: Ship,
+                as: 'ships',
+                required: false,
+                include: [
                 {
-                  model: ShipSponsor,
-                  as: 'shipSponsors',
-                  required: false,
-                  where: filters.season_id
+                    model: ShipSponsor,
+                    as: 'shipSponsors',
+                    required: false,
+                    where: filters.season_id
                     ? { season_id: Number(filters.season_id) }
                     : undefined,
                 },
-              ],
+                ],
             },
-          ],
+            ],
         },
-      ],
-      distinct: true,
-      limit,
-      offset,
-      order: [['season_club_id', 'DESC']],
+        ],
+        distinct: true,
+        limit,
+        offset,
+        order: [['season_club_id', 'DESC']],
     });
 
     const rows = seasonClubRows.flatMap((sc) => {
-      const club = sc.club;
-      const skipper = club?.skipper;
-      const membersCount = club?.members?.length ?? 0;
-      const ships = club?.ships?.length ? club.ships : [null];
+        const club = sc.club;
+        const skipper = club?.skipper;
+        const membersCount = club?.members?.length ?? 0;
+        const ships = club?.ships?.length ? club.ships : [null];
 
-      return ships.map((ship) => {
+        return ships.map((ship) => {
         const sponsorsCount = ship?.shipSponsors?.length ?? 0;
         return {
-          club_id: club.club_id,
-          ship_id: ship?.ship_id ?? null,
-          season_id: sc.season.season_id,
-          skipper: skipper?.skipper_name ?? '',
-          gender: skipper?.gender ?? '',
-          club: club.club_name,
-          ship: ship?.ship_name ?? '',
-          membersCount,
-          sponsorsCount,
-          season: sc.season.season_name,
+            club_id: club.club_id,
+            ship_id: ship?.ship_id ?? null,
+            season_id: sc.season.season_id,
+            skipper: skipper?.skipper_name ?? '',
+            gender: skipper?.gender ?? '',
+            club: club.club_name,
+            ship: ship?.ship_name ?? '',
+            membersCount,
+            sponsorsCount,
+            season: sc.season.season_name,
         };
-      });
+        });
     });
 
     return { rows, count, page, limit };
-  }
+    }
 
   /**
    * Fetches one crew and all of its details (optionally scoped by season_id).

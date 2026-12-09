@@ -135,7 +135,8 @@ export const createCrewSchema = yup.object({
     .number()
     .typeError('Ship size must be a number')
     .positive('Ship size must be greater than 0')
-    .max(9999999999999.99, 'Ship size exceeds maximum allowed value'),
+    .max(9999999999999.99, 'Ship size exceeds maximum allowed value')
+    .nullable(),
   members: yup.array().of(memberItemSchema).default([]),
   sponsors: yup.array().of(sponsorItemSchema).default([]),
 });

@@ -11,6 +11,14 @@ import {
 
 export class CrewController extends ApiController 
 {
+    /**
+   * GET /api/crews/ship-categories
+   */
+  async shipCategories(req, res) {
+    const categories = await crewService.findAllShipCategories();
+    return this.ok(res, categories, 'Categories retrieved successfully');
+  }
+
   /**
    * GET /api/crews
    */
