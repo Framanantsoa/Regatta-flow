@@ -8,6 +8,9 @@ import PointList from './pages/point-list.jsx';
 import StageList from './pages/stages/stage-list.jsx';
 import StageForm from './pages/stages/stage-form.jsx';
 import StageDetail from './pages/stages/stage-detail.jsx';
+import CrewList from './pages/crews/crew-list.jsx';
+import CrewDetail from './pages/crews/crew-detail.jsx';
+import CrewForm from './pages/crews/crew-form.jsx';
 
 function AppLayout() {
   return (
@@ -28,6 +31,10 @@ function App() {
         <Route path="/stages/new" element={<StageForm />} />
         <Route path="/stages/:id" element={<StageDetail />} />
         <Route path="/stages/:id/edit" element={<StageForm />} />
+
+        <Route path="/crews" element={<CrewList />} />
+        <Route path="/crews/new" element={<CrewForm />} />
+        <Route path="/crews/:id" element={<CrewDetail />} />
 
         <Route path="*" element={<NotFound />} />
       </Route>

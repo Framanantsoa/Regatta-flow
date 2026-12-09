@@ -9,6 +9,8 @@ import { Button } from '../components/ui/button';
 import { WorkflowSteps } from '../components/ui/workflow-steps';
 import DataTable from '../components/table/data-table';
 import { usePoints } from '../hooks/use-points';
+import { TabTitle } from '../components/table/table-title';
+import { ErrorMessage } from '../components/ui/error';
 
 const RACE_RULE_STEPS = [
   {
@@ -83,42 +85,18 @@ export function PointList() {
   return (
     <section className="section py-5 px-0">
       <div className="container">
-        <div className="mb-5">
-          <span className="tag is-info is-rounded has-text-link has-text-weight-semibold mb-2">
-            Format & Scoring
-          </span>
-          <h1 className="title is-3 has-text-link-dark mb-1">Race Rules & Points</h1>
-          <p className="has-text-info-dark">
-            Season progression format (16 clubs → heats → semifinal → final) and finishing points table.
-          </p>
-        </div>
+        <TabTitle 
+         badgeText='Format & Scoring'
+         title='Race Rules & Points' 
+         subtitle='Season progression format (16 clubs → heats → semifinal → final) and finishing points table.'
+        />
 
         <div className="mb-5">
           <h2 className="title is-5 has-text-link-dark mb-3">Game Rules</h2>
           <WorkflowSteps steps={RACE_RULE_STEPS} />
         </div>
 
-        {error && (
-          <div className="notification is-danger is-light mb-4">
-            <div className="level is-mobile mb-0">
-              <div className="level-left">
-                <span>{error}</span>
-              </div>
-              {typeof refetch === 'function' && (
-                <div className="level-right">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="is-small"
-                    onClick={refetch}
-                  >
-                    Retry
-                  </Button>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+        {error && <ErrorMessage text={error} />}
 
         <div className="box has-background-info has-text-dark p-2 mb-5">
           <div className="px-3 pt-2 pb-1">

@@ -33,8 +33,8 @@ const MENU_SECTIONS = [
     {
       label: 'Fleet & Logistics',
       items: [
-          { to: '/ports', label: 'Ports & Distances', icon: <MapPinIcon {...iconProps} /> },
-          { to: '/crews', label: 'Crews & Sponsors', icon: <UsersIcon {...iconProps} /> },
+        { to: '/crews', label: 'Crews & Sponsors', icon: <UsersIcon {...iconProps} /> },
+        { to: '/ports', label: 'Ports & Distances', icon: <MapPinIcon {...iconProps} /> },
       ],
     },
 ];

@@ -1,10 +1,14 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { EyeIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { Button } from '../../components/ui/button';
+import { Pagination } from '../../components/ui/pagination';
 import DataTable from '../../components/table/data-table';
 import { useStages } from '../../hooks/use-stages';
+import { useSeasons } from '../../hooks/use-seasons.js';
+import { usePorts } from '../../hooks/use-ports.js';
 import { formatShortDatetimeEnGB } from '../../utils/stageDate';
+import { ErrorMessage } from '../../components/ui/error';
 
 const STAGE_TYPE_BADGE = {
   HEAT: 'is-info',
@@ -14,11 +18,44 @@ const STAGE_TYPE_BADGE = {
 
 export function StageList() {
   const navigate = useNavigate();
-  const { stages, loading, error, fetchStages } = useStages();
+  const [search, setSearch] = useState('');
+  const [seasonId, setSeasonId] = useState('');
+  const [stageType, setStageType] = useState('');
+  const [startingPort, setStartingPort] = useState('');
+  const [finishingPort, setFinishingPort] = useState('');
+  const [page, setPage] = useState(1);
+
+  const { stages, meta, loading, error, fetchStages } = useStages();
+  const { seasons } = useSeasons({ limit: 100, sortBy: 'start_date', sortOrder: 'DESC' });
+  const { ports } = usePorts();
+
+  const queryParams = useMemo(() => {
+    const params = {
+      page,
+      limit: 10,
+      sortBy: 'scheduled_at',
+      sortOrder: 'ASC',
+    };
+    if (search.trim()) params.search = search.trim();
+    if (seasonId) params.season_id = Number(seasonId);
+    if (stageType) params.stage_type = stageType;
+    if (startingPort) params.starting_port = Number(startingPort);
+    if (finishingPort) params.finishing_port = Number(finishingPort);
+    return params;
+  }, [page, search, seasonId, stageType, startingPort, finishingPort]);
 
   useEffect(() => {
-    fetchStages().catch(() => {});
-  }, [fetchStages]);
+    fetchStages(queryParams).catch(() => {});
+  }, [fetchStages, queryParams]);
+
+  const handleResetFilters = () => {
+    setSearch('');
+    setSeasonId('');
+    setStageType('');
+    setStartingPort('');
+    setFinishingPort('');
+    setPage(1);
+  };
 
   const columns = useMemo(
     () => [
@@ -68,7 +105,7 @@ export function StageList() {
         label: 'Distance',
         render: (row) => (
           <span>
-            {row.distance_nm ? ` ${row.distance_nm} NM` : ''}
+            {row.distance_nm ? `${row.distance_nm} NM` : '—'}
           </span>
         ),
       },
@@ -123,19 +160,132 @@ export function StageList() {
           </div>
         </div>
 
-        {error && (
-          <div className="notification is-danger is-light mb-4">
-            {error}
-          </div>
-        )}
+        <div className="box has-background-white mb-4">
+          <div className="columns is-multiline is-vcentered">
+            <div className="column is-3">
+              <label className="label is-small has-text-link-dark">Search</label>
+              <input
+                type="text"
+                className="input is-small"
+                placeholder="Stage name..."
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </div>
 
-        <div className="box has-background-info has-text-dark p-2">
+            <div className="column is-2">
+              <label className="label is-small has-text-link-dark">Season</label>
+              <div className="select is-small is-fullwidth">
+                <select
+                  value={seasonId}
+                  onChange={(e) => {
+                    setSeasonId(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <option value="">All Seasons</option>
+                  {seasons.map((s) => (
+                    <option key={s.season_id} value={s.season_id}>
+                      {s.season_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="column is-2">
+              <label className="label is-small has-text-link-dark">Type</label>
+              <div className="select is-small is-fullwidth">
+                <select
+                  value={stageType}
+                  onChange={(e) => {
+                    setStageType(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <option value="">All Types</option>
+                  <option value="HEAT">HEAT</option>
+                  <option value="SEMIFINAL">SEMIFINAL</option>
+                  <option value="FINAL">FINAL</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="column is-2">
+              <label className="label is-small has-text-link-dark">Start Port</label>
+              <div className="select is-small is-fullwidth">
+                <select
+                  value={startingPort}
+                  onChange={(e) => {
+                    setStartingPort(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <option value="">Any Start</option>
+                  {ports.map((p) => (
+                    <option key={p.port_id} value={p.port_id}>
+                      {p.port_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="column is-3">
+              <label className="label is-small has-text-link-dark">Finish Port</label>
+              <div className="field is-grouped">
+                <div className="control is-expanded">
+                  <div className="select is-small is-fullwidth">
+                    <select
+                      value={finishingPort}
+                      onChange={(e) => {
+                        setFinishingPort(e.target.value);
+                        setPage(1);
+                      }}
+                    >
+                      <option value="">Any Finish</option>
+                      {ports.map((p) => (
+                        <option key={p.port_id} value={p.port_id}>
+                          {p.port_name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="control">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="is-small"
+                    onClick={handleResetFilters}
+                  >
+                    Reset
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {error && <ErrorMessage text={error} />}
+
+        <div className="box has-background-info has-text-dark p-2 mb-5">
           <DataTable
             columns={columns}
             rows={stages}
             getRowKey={(row) => row.stage_id}
             loading={loading}
-            emptyMessage="No stages scheduled yet."
+            emptyMessage="No stages match the selected filters."
+          />
+
+          <Pagination
+            page={meta?.page ?? page}
+            totalPages={meta?.totalPages ?? 1}
+            count={meta?.count ?? stages.length}
+            onPageChange={(nextPage) => setPage(nextPage)}
           />
         </div>
       </div>

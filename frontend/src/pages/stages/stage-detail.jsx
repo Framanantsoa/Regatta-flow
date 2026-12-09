@@ -8,8 +8,9 @@ import { ConfirmModal } from '../../components/ui/confirm-modal';
 import { DetailField } from '../../components/ui/detail-field';
 import { useStages } from '../../hooks/use-stages';
 import { formatShortDatetimeEnGB } from '../../utils/stageDate';
-import { Button } from '../../components/ui/button';
+import { BackButton, Button } from '../../components/ui/button';
 import { Link, useNavigate, useParams } from 'react-router';
+import { ErrorMessage } from '../../components/ui/error';
 
 export function StageDetail() {
   const { id } = useParams();
@@ -36,20 +37,9 @@ export function StageDetail() {
   return (
     <section className="section py-5 px-0">
       <div className="container">
-        <div className="mb-4">
-          <Link to="/stages" className="button is-light is-small">
-            <span className="icon is-small">
-              <ArrowLeftIcon />
-            </span>
-            <span>Back to Stages</span>
-          </Link>
-        </div>
+        <BackButton to="/stages" backLabel='Back to Stages' />
 
-        {error && (
-          <div className="notification is-danger is-light mb-4">
-            {error}
-          </div>
-        )}
+        {error && <ErrorMessage text={error} />}
 
         {loading ? (
           <div className="box has-background-white-ter has-text-grey">

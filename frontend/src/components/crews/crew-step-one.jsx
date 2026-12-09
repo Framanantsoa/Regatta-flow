@@ -1,0 +1,207 @@
+import { SelectInput, TextInput } from '../form/form-fields';
+import { AutocompleteInput } from '../form/autocomplete-input';
+
+const GENDER_OPTIONS = [
+  { value: 'MALE', label: 'Male' },
+  { value: 'FEMALE', label: 'Female' },
+];
+
+export function CrewStepOne({
+  form,
+  seasons = [],
+  categories = [],
+  fieldErrors = {},
+  isSeasonLockedFromUrl = false,
+  onChange,
+  onFieldValueChange,
+}) {
+  const seasonOptions = seasons.map((s) => ({
+    value: String(s.season_id),
+    label: `${s.season_name} (${s.status})`,
+  }));
+
+  return (
+    <div>
+      <div className="mb-4">
+        <h2 className="title is-5 has-text-link-dark mb-1">
+          Step 1 — Season, Skipper, Club & Ship
+        </h2>
+        <p className="has-text-grey is-size-7">
+          Type to reuse an existing skipper, club, or ship from autocomplete, or enter a new name.
+        </p>
+      </div>
+
+      {/* Season */}
+      <div className="columns">
+        <div className="column is-half">
+          <SelectInput
+            id="season_id"
+            name="season_id"
+            label="Season"
+            placeholder="Select a season"
+            value={String(form.season_id ?? '')}
+            onChange={onChange}
+            options={seasonOptions}
+            error={fieldErrors.season_id}
+            disabled={isSeasonLockedFromUrl}
+          />
+          {isSeasonLockedFromUrl && (
+            <p className="help is-info">Pre-selected from URL season parameter.</p>
+          )}
+        </div>
+      </div>
+
+      <hr className="my-4" style={{ backgroundColor: '#edf2f7' }} />
+
+      {/* Skipper Section */}
+      <h3 className="title is-6 is-italic has-text-grey mb-3">Skipper Details</h3>
+      <div className="columns is-multiline">
+        <div className="column is-6">
+          <AutocompleteInput
+            id="skipper_name"
+            name="skipper_name"
+            label="Skipper Name"
+            placeholder="e.g. Patricia Lalao"
+            lookupEndpoint="/api/crews/lookup/skipper"
+            value={form.skipper_name}
+            onChange={onChange}
+            error={fieldErrors.skipper_name}
+            required
+          />
+        </div>
+
+        <div className="column is-3">
+          <TextInput
+            id="birthday"
+            name="birthday"
+            label="Birthday"
+            type="date"
+            value={form.birthday}
+            onChange={onChange}
+            error={fieldErrors.birthday}
+          />
+        </div>
+
+        <div className="column is-3">
+          <div className="field">
+            <label className="label has-text-dark">
+              Gender <span className="has-text-danger">*</span>
+            </label>
+            <div className="buttons has-addons mt-1">
+              {GENDER_OPTIONS.map((opt) => {
+                const selected = form.gender === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={`button is-small ${
+                      selected ? 'is-link has-text-weight-semibold' : 'is-light'
+                    }`}
+                    onClick={() => onFieldValueChange('gender', opt.value)}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+            {fieldErrors.gender && (
+              <p className="help is-danger">{fieldErrors.gender}</p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <hr className="my-4" style={{ backgroundColor: '#edf2f7' }} />
+
+      {/* Club & Ship Section */}
+      <h3 className="title is-6 is-italic has-text-grey mb-3">Club & Ship Registration</h3>
+      <div className="columns is-multiline">
+        <div className="column is-6">
+          <AutocompleteInput
+            id="club_name"
+            name="club_name"
+            label="Club Name"
+            placeholder="e.g. Nosy Be Sailing Club"
+            lookupEndpoint="/api/crews/lookup/club"
+            value={form.club_name}
+            onChange={onChange}
+            error={fieldErrors.club_name}
+            required
+          />
+        </div>
+
+        <div className="column is-6">
+          <AutocompleteInput
+            id="ship_name"
+            name="ship_name"
+            label="Ship Name"
+            placeholder="e.g. Lakana Spirit"
+            lookupEndpoint="/api/crews/lookup/ship"
+            value={form.ship_name}
+            onChange={onChange}
+            error={fieldErrors.ship_name}
+            required
+          />
+        </div>
+
+        <div className="column is-4">
+          <TextInput
+            id="ship_size"
+            name="ship_size"
+            label="Ship Size (m — optional)"
+            type="number"
+            step="0.01"
+            min="0"
+            placeholder="Leave empty if unknown"
+            value={form.ship_size}
+            onChange={onChange}
+            error={fieldErrors.ship_size}
+          />
+        </div>
+
+        <div className="column is-8">
+          <div className="field">
+            <label className="label has-text-dark">
+              Ship Category <span className="has-text-danger">*</span>
+            </label>
+            <div className="columns is-multiline is-mobile mt-1">
+              {categories.map((cat) => {
+                const catId = String(cat.category_id);
+                const selected = String(form.category_id) === catId;
+                return (
+                  <div key={cat.category_id} className="column is-6-mobile is-4-tablet py-1">
+                    <label
+                      className={`box py-2 px-3 is-clickable is-flex is-align-items-center ${
+                        selected ? 'has-background-link-light' : 'has-background-white-bis'
+                      }`}
+                      style={{
+                        border: selected ? '1px solid #485fc7' : '1px solid #e2e8f0',
+                      }}
+                    >
+                      <input
+                        type="radio"
+                        name="category_id"
+                        value={catId}
+                        checked={selected}
+                        onChange={() => onFieldValueChange('category_id', catId)}
+                        className="mr-2"
+                      />
+                      <span className="has-text-weight-semibold is-size-7 has-text-dark">
+                        {cat.category_name}
+                      </span>
+                    </label>
+                  </div>
+                );
+              })}
+            </div>
+            {fieldErrors.category_id && (
+              <p className="help is-danger">{fieldErrors.category_id}</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default CrewStepOne;

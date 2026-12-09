@@ -2,6 +2,7 @@ import db from '../../config/database.js';
 import definePort from './Port.js';
 import definePortDistance from './PortDistance.js';
 import defineSeason from './Season.js';
+import defineSeasonClub from './SeasonClub.js';
 import defineStage from './Stage.js';
 import defineSkipper from './Skipper.js';
 import defineClub from './Club.js';
@@ -18,6 +19,7 @@ import defineVRanking from './VRanking.js';
 const Port = definePort(db);
 const PortDistance = definePortDistance(db);
 const Season = defineSeason(db);
+const SeasonClub = defineSeasonClub(db);
 const Stage = defineStage(db);
 const Skipper = defineSkipper(db);
 const Club = defineClub(db);
@@ -41,6 +43,26 @@ PortDistance.belongsTo(Port, { foreignKey: 'port_b_id', as: 'portB' });
 Season.hasMany(Stage, { foreignKey: 'season_id', as: 'stages' });
 Stage.belongsTo(Season, { foreignKey: 'season_id', as: 'season' });
 
+// Season <-> Club (via SeasonClub, max 16 clubs per season)
+Season.hasMany(SeasonClub, { foreignKey: 'season_id', as: 'seasonClubs' });
+SeasonClub.belongsTo(Season, { foreignKey: 'season_id', as: 'season' });
+
+Club.hasMany(SeasonClub, { foreignKey: 'club_id', as: 'clubSeasons' });
+SeasonClub.belongsTo(Club, { foreignKey: 'club_id', as: 'club' });
+
+Season.belongsToMany(Club, {
+  through: SeasonClub,
+  foreignKey: 'season_id',
+  otherKey: 'club_id',
+  as: 'clubs',
+});
+Club.belongsToMany(Season, {
+  through: SeasonClub,
+  foreignKey: 'club_id',
+  otherKey: 'season_id',
+  as: 'seasons',
+});
+
 // Port <-> Stage (starting_port & finishing_port)
 Port.hasMany(Stage, { foreignKey: 'starting_port', as: 'departingStages' });
 Port.hasMany(Stage, { foreignKey: 'finishing_port', as: 'arrivingStages' });
@@ -62,12 +84,15 @@ Ship.belongsTo(Category, { foreignKey: 'category_id', as: 'category' });
 Club.hasMany(Ship, { foreignKey: 'club_id', as: 'ships' });
 Ship.belongsTo(Club, { foreignKey: 'club_id', as: 'club' });
 
-// Ship <-> Sponsor (through ShipSponsor with spent_money)
+// Ship <-> Sponsor (through ShipSponsor with spent_money & optional season_id)
 Ship.hasMany(ShipSponsor, { foreignKey: 'ship_id', as: 'shipSponsors' });
 ShipSponsor.belongsTo(Ship, { foreignKey: 'ship_id', as: 'ship' });
 
 Sponsor.hasMany(ShipSponsor, { foreignKey: 'sponsor_id', as: 'shipSponsors' });
 ShipSponsor.belongsTo(Sponsor, { foreignKey: 'sponsor_id', as: 'sponsor' });
+
+Season.hasMany(ShipSponsor, { foreignKey: 'season_id', as: 'shipSponsors' });
+ShipSponsor.belongsTo(Season, { foreignKey: 'season_id', as: 'season' });
 
 Ship.belongsToMany(Sponsor, {
   through: ShipSponsor,
@@ -101,6 +126,7 @@ export {
   Port,
   PortDistance,
   Season,
+  SeasonClub,
   Stage,
   Skipper,
   Club,
