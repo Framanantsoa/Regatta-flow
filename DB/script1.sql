@@ -23,7 +23,8 @@ CREATE TABLE seasons (
     end_date DATE NOT NULL,
     status ENUM('UPCOMING', 'ACTIVE', 'COMPLETED', 'ARCHIVED') NOT NULL DEFAULT 'UPCOMING',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+     ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (season_id)
 );
 
@@ -101,6 +102,18 @@ CREATE TABLE club_members (
     FOREIGN KEY (club_id) REFERENCES clubs(club_id)
 );
 
+CREATE TABLE season_clubs (
+    season_club_id INT AUTO_INCREMENT PRIMARY KEY,
+    season_id INT NOT NULL,
+    club_id INT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+     ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uq_season_clubs UNIQUE (season_id, club_id),
+    FOREIGN KEY (season_id) REFERENCES seasons(season_id),
+    FOREIGN KEY (club_id) REFERENCES clubs(club_id)
+);
+
 CREATE TABLE points (
     point_id INT AUTO_INCREMENT,
     point_value INT,
@@ -136,9 +149,14 @@ ALTER TABLE ports
 
 ALTER TABLE stages
     ADD COLUMN created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    ADD COLUMN updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    ADD COLUMN updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+     ON UPDATE CURRENT_TIMESTAMP(3),
     ADD COLUMN deleted_at DATETIME(3) NULL,
     ADD UNIQUE KEY uq_stages_scheduled_at (scheduled_at);
+
+ALTER TABLE ship_sponsors
+    ADD COLUMN season_id INT NULL,
+    ADD CONSTRAINT fk_ship_sponsors_season FOREIGN KEY (season_id) REFERENCES seasons(season_id);
 
 -- INDEXES
 CREATE INDEX idx_stages_deleted_at ON stages (deleted_at);
@@ -167,13 +185,14 @@ JOIN ports sp ON sp.port_id = s.starting_port
 JOIN ports fp ON fp.port_id = s.finishing_port
 LEFT JOIN port_distances pd
     ON pd.port_a_id = LEAST(s.starting_port, s.finishing_port)
-    AND pd.port_b_id = GREATEST(s.starting_port, s.finishing_port);
-
+    AND pd.port_b_id = GREATEST(s.starting_port, s.finishing_port)
+WHERE s.deleted_at IS NULL;
 
 CREATE OR REPLACE VIEW v_rankings AS
 SELECT
     r.ranking_id,
     r.stage_id,
+    st.season_id,
     r.ship_id,
     r.finish_position,
     r.elapsed_times,
@@ -181,4 +200,6 @@ SELECT
     r.point_id,
     COALESCE(p.point_value, 0) AS point_value
 FROM rankings r
-LEFT JOIN points p ON p.point_id = r.point_id;
+JOIN stages st ON st.stage_id = r.stage_id
+LEFT JOIN points p ON p.point_id = r.point_id
+WHERE st.deleted_at IS NULL;

@@ -50,49 +50,38 @@ function assertScheduledWithinSeason(scheduledAt, timezoneOffset, season) {
   }
 }
 
-export class StageService {
+export class StageService 
+{
   async findAll(filters = {}) {
-    const where = {
-      deleted_at: null,
-    };
+    const where = {};
 
     if (filters.season_id) {
       where.season_id = filters.season_id;
     }
-
     if (filters.stage_type) {
       where.stage_type = filters.stage_type;
     }
-
     if (filters.starting_port) {
       where.starting_port_id = filters.starting_port;
     }
-
     if (filters.finishing_port) {
       where.finishing_port_id = filters.finishing_port;
     }
-
     if (filters.search) {
-      where.stage_name = {
-        [Op.like]: `%${filters.search}%`,
-      };
+      where.stage_name = { [Op.like]: `%${filters.search}%` };
     }
 
     return VStage.findAll({
       where,
       order: [
-        ['scheduled_at', 'ASC'],
-        ['stage_id', 'ASC'],
+        ['scheduled_at', 'ASC'], ['stage_id', 'ASC'],
       ],
     });
   }
 
   async findById(stageId) {
     return VStage.findOne({
-      where: {
-        stage_id: stageId,
-        deleted_at: null,
-      },
+      where: { stage_id: stageId },
     });
   }
 
@@ -104,8 +93,7 @@ export class StageService {
 
     if (LOCKED_SEASON_STATUSES.has(season.status)) {
       throw new AppError(
-        `Cannot modify stages for a ${season.status.toLowerCase()} season`,
-        409
+        `Cannot modify stages for a ${season.status.toLowerCase()} season`, 409
       );
     }
 

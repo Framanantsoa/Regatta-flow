@@ -146,7 +146,6 @@ export function StageForm() {
             value={form.stage_name}
             onChange={handleChange}
             error={fieldErrors.stage_name}
-            required
           />
 
           <div className="columns">
@@ -160,7 +159,6 @@ export function StageForm() {
                 onChange={handleChange}
                 options={seasonOptions}
                 error={fieldErrors.season_id}
-                required
               />
             </div>
 
@@ -185,7 +183,6 @@ export function StageForm() {
                 value={form.scheduled_at}
                 onChange={handleChange}
                 error={fieldErrors.scheduled_at}
-                required
                 />
 
           <div className="columns">
@@ -199,7 +196,6 @@ export function StageForm() {
                 onChange={handleChange}
                 options={portOptions}
                 error={fieldErrors.starting_port}
-                required
               />
             </div>
 
@@ -213,7 +209,6 @@ export function StageForm() {
                 onChange={handleChange}
                 options={portOptions}
                 error={fieldErrors.finishing_port}
-                required
               />
             </div>
           </div>
