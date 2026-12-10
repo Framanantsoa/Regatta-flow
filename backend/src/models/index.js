@@ -15,11 +15,13 @@ import definePoint from './Point.js';
 import defineRanking from './Ranking.js';
 import defineVStage from './VStage.js';
 import defineVRanking from './VRanking.js';
+import defineSeasonClubMember from './SeasonClubMember.js';
 
 const Port = definePort(db);
 const PortDistance = definePortDistance(db);
 const Season = defineSeason(db);
 const SeasonClub = defineSeasonClub(db);
+const SeasonClubMember = defineSeasonClubMember(db);
 const Stage = defineStage(db);
 const Skipper = defineSkipper(db);
 const Club = defineClub(db);
@@ -47,8 +49,17 @@ Stage.belongsTo(Season, { foreignKey: 'season_id', as: 'season' });
 Season.hasMany(SeasonClub, { foreignKey: 'season_id', as: 'seasonClubs' });
 SeasonClub.belongsTo(Season, { foreignKey: 'season_id', as: 'season' });
 
+Season.hasMany(SeasonClubMember, { foreignKey: 'season_id', as: 'seasonClubMembers' });
+SeasonClubMember.belongsTo(Season, { foreignKey: 'season_id', as: 'season' });
+
 Club.hasMany(SeasonClub, { foreignKey: 'club_id', as: 'clubSeasons' });
+Club.hasMany(SeasonClubMember, { foreignKey: 'club_id', as: 'seasonClubMembers' });
+
 SeasonClub.belongsTo(Club, { foreignKey: 'club_id', as: 'club' });
+SeasonClubMember.belongsTo(Club, { foreignKey: 'club_id', as: 'club' });
+
+ClubMember.hasMany(SeasonClubMember, { foreignKey: 'member_id', as: 'seasonClubMembers' });
+SeasonClubMember.belongsTo(ClubMember, { foreignKey: 'member_id', as: 'member' });
 
 Season.belongsToMany(Club, {
   through: SeasonClub,
@@ -127,6 +138,7 @@ export {
   PortDistance,
   Season,
   SeasonClub,
+  SeasonClubMember,
   Stage,
   Skipper,
   Club,

@@ -7,6 +7,7 @@ crewRouter.get('/lookup/club', (req, res, next) => crewController.lookupClub(req
 crewRouter.get('/lookup/ship', (req, res, next) => crewController.lookupShip(req, res, next));
 crewRouter.get('/lookup/skipper', (req, res, next) => crewController.lookupSkipper(req, res, next));
 crewRouter.get('/lookup/sponsor', (req, res, next) => crewController.lookupSponsor(req, res, next));
+crewRouter.get('/lookup/member', (req, res, next) => crewController.lookupMember(req, res, next));
 
 crewRouter.get('/ship-categories', (req, res, next) => crewController.shipCategories(req, res, next))
 

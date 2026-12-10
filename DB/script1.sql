@@ -114,6 +114,18 @@ CREATE TABLE season_clubs (
     FOREIGN KEY (club_id) REFERENCES clubs(club_id)
 );
 
+CREATE TABLE season_club_members (
+    season_club_member_id INT AUTO_INCREMENT PRIMARY KEY,
+    season_id INT NOT NULL,
+    club_id INT NOT NULL,
+    member_id INT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_season_club_member UNIQUE (season_id, club_id, member_id),
+    CONSTRAINT fk_scm_season FOREIGN KEY (season_id) REFERENCES seasons(season_id),
+    CONSTRAINT fk_scm_club FOREIGN KEY (club_id) REFERENCES clubs(club_id),
+    CONSTRAINT fk_scm_member FOREIGN KEY (member_id) REFERENCES club_members(member_id)
+);
+
 CREATE TABLE points (
     point_id INT AUTO_INCREMENT,
     point_value INT,
@@ -156,7 +168,8 @@ ALTER TABLE stages
 
 ALTER TABLE ship_sponsors
     ADD COLUMN season_id INT NULL,
-    ADD CONSTRAINT fk_ship_sponsors_season FOREIGN KEY (season_id) REFERENCES seasons(season_id);
+    ADD CONSTRAINT fk_ship_sponsors_season FOREIGN KEY (season_id) REFERENCES seasons(season_id),
+    ADD CONSTRAINT uq_ship_sponsors_ship_sponsor_season UNIQUE (ship_id, sponsor_id, season_id);
 
 ALTER TABLE clubs ADD CONSTRAINT uq_clubs_club_name UNIQUE (club_name);
 

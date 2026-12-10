@@ -26,7 +26,6 @@ const STEP_ONE_FIELDS = new Set([
   'club_name',
   'ship_name',
   'ship_size',
-  'skipper_size',
   'category_id',
 ]);
 
@@ -36,6 +35,7 @@ function makeRowKey() {
 
 const createEmptyMember = () => ({
   _key: makeRowKey(),
+  isExisting: false,
   member_name: '',
   member_birthday: '',
   gender: 'MALE',
@@ -43,6 +43,7 @@ const createEmptyMember = () => ({
 
 const createEmptySponsor = () => ({
   _key: makeRowKey(),
+  isExisting: false,
   sponsor_name: '',
   gender: '',
   spent_money: '',
@@ -50,10 +51,12 @@ const createEmptySponsor = () => ({
 
 const INITIAL_FORM = {
   season_id: '',
+  isExistingSkipper: false,
   skipper_name: '',
   gender: 'MALE',
   birthday: '',
   club_name: '',
+  isExistingShip: false,
   ship_name: '',
   ship_size: '',
   category_id: '',
@@ -89,7 +92,6 @@ export function CrewForm() {
   const [localError, setLocalError] = useState('');
   const [localFieldErrors, setLocalFieldErrors] = useState({});
 
-  // Load ship categories
   useEffect(() => {
     let active = true;
     api
@@ -105,7 +107,6 @@ export function CrewForm() {
     };
   }, []);
 
-  // Load existing crew on edit
   useEffect(() => {
     if (isEdit && id) {
       const params = urlSeasonId ? { season_id: Number(urlSeasonId) } : {};
@@ -113,7 +114,6 @@ export function CrewForm() {
     }
   }, [id, isEdit, urlSeasonId, fetchCrewById]);
 
-  // Populate form from fetched crew
   useEffect(() => {
     if (!isEdit || !crew) return;
 
@@ -125,10 +125,12 @@ export function CrewForm() {
 
     setForm({
       season_id: String(urlSeasonId || crew.season_id || ''),
+      isExistingSkipper: false,
       skipper_name: crew.skipper ?? '',
       gender: crew.gender ?? 'MALE',
       birthday: crew.birthday ?? '',
       club_name: crew.club ?? '',
+      isExistingShip: false,
       ship_name: crew.ship ?? '',
       ship_size:
         crew.shipSize !== null && crew.shipSize !== undefined
@@ -140,6 +142,7 @@ export function CrewForm() {
       members: Array.isArray(crew.members)
         ? crew.members.map((m) => ({
             _key: makeRowKey(),
+            isExisting: false,
             member_name: m.member_name ?? '',
             member_birthday: m.member_birthday ?? '',
             gender: m.gender ?? 'MALE',
@@ -148,6 +151,7 @@ export function CrewForm() {
       sponsors: Array.isArray(crew.sponsors)
         ? crew.sponsors.map((s) => ({
             _key: makeRowKey(),
+            isExisting: false,
             sponsor_name: s.sponsor_name ?? '',
             gender: s.gender ?? '',
             spent_money:
@@ -159,7 +163,6 @@ export function CrewForm() {
     });
   }, [isEdit, crew, categories, urlSeasonId]);
 
-  // Jump back to Step 1 automatically if backend validation returns a Step 1 error
   useEffect(() => {
     const keys = Object.keys(fieldErrors || {});
     if (keys.some((k) => STEP_ONE_FIELDS.has(k))) {
@@ -176,13 +179,60 @@ export function CrewForm() {
     const { name, value } = e.target;
     setLocalError('');
     setLocalFieldErrors((prev) => ({ ...prev, [name]: undefined }));
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+      ...(name === 'skipper_name' ? { isExistingSkipper: false } : {}),
+      ...(name === 'ship_name' ? { isExistingShip: false } : {}),
+    }));
   };
 
   const handleFieldValueChange = (name, value) => {
     setLocalError('');
     setLocalFieldErrors((prev) => ({ ...prev, [name]: undefined }));
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  // Auto-assign skipper name, birthday, and gender on selection
+  const handleSelectSkipper = (item) => {
+    setLocalError('');
+    setLocalFieldErrors((prev) => ({
+      ...prev,
+      skipper_name: undefined,
+      birthday: undefined,
+      gender: undefined,
+    }));
+    setForm((prev) => ({
+      ...prev,
+      isExistingSkipper: true,
+      skipper_name: item.name ?? '',
+      birthday: item.birthday ?? prev.birthday,
+      gender: item.gender ?? prev.gender ?? 'MALE',
+    }));
+  };
+
+  // Auto-assign ship name, size, and category on selection
+  const handleSelectShip = (item) => {
+    setLocalError('');
+    setLocalFieldErrors((prev) => ({
+      ...prev,
+      ship_name: undefined,
+      ship_size: undefined,
+      category_id: undefined,
+    }));
+    setForm((prev) => ({
+      ...prev,
+      isExistingShip: true,
+      ship_name: item.name ?? '',
+      ship_size:
+        item.ship_size !== '' && item.ship_size !== undefined
+          ? String(item.ship_size)
+          : prev.ship_size,
+      category_id:
+        item.category_id !== '' && item.category_id !== undefined
+          ? String(item.category_id)
+          : prev.category_id,
+    }));
   };
 
   // Members handlers
@@ -209,7 +259,38 @@ export function CrewForm() {
     setForm((prev) => ({
       ...prev,
       members: prev.members.map((m, idx) =>
-        idx === index ? { ...m, [field]: value } : m
+        idx === index
+          ? {
+              ...m,
+              [field]: value,
+              ...(field === 'member_name' ? { isExisting: false } : {}),
+            }
+          : m
+      ),
+    }));
+  };
+
+  // Auto-assign member name, birthday, and gender on selection
+  const handleSelectMember = (index, item) => {
+    setLocalError('');
+    setLocalFieldErrors((prev) => ({
+      ...prev,
+      [`members[${index}].member_name`]: undefined,
+      [`members[${index}].member_birthday`]: undefined,
+      [`members[${index}].gender`]: undefined,
+    }));
+    setForm((prev) => ({
+      ...prev,
+      members: prev.members.map((m, idx) =>
+        idx === index
+          ? {
+              ...m,
+              isExisting: true,
+              member_name: item.name ?? '',
+              member_birthday: item.member_birthday ?? m.member_birthday ?? '',
+              gender: item.gender ?? m.gender ?? 'MALE',
+            }
+          : m
       ),
     }));
   };
@@ -238,7 +319,36 @@ export function CrewForm() {
     setForm((prev) => ({
       ...prev,
       sponsors: prev.sponsors.map((s, idx) =>
-        idx === index ? { ...s, [field]: value } : s
+        idx === index
+          ? {
+              ...s,
+              [field]: value,
+              ...(field === 'sponsor_name' ? { isExisting: false } : {}),
+            }
+          : s
+      ),
+    }));
+  };
+
+  // Auto-assign sponsor name and gender on selection (spent_money remains user-entered per season)
+  const handleSelectSponsor = (index, item) => {
+    setLocalError('');
+    setLocalFieldErrors((prev) => ({
+      ...prev,
+      [`sponsors[${index}].sponsor_name`]: undefined,
+      [`sponsors[${index}].gender`]: undefined,
+    }));
+    setForm((prev) => ({
+      ...prev,
+      sponsors: prev.sponsors.map((s, idx) =>
+        idx === index
+          ? {
+              ...s,
+              isExisting: true,
+              sponsor_name: item.name ?? '',
+              gender: item.gender ?? s.gender ?? '',
+            }
+          : s
       ),
     }));
   };
@@ -347,7 +457,6 @@ export function CrewForm() {
               </p>
             </div>
 
-            {/* Step Indicator */}
             <div className="box has-background-white py-3 px-4 mb-4">
               <div className="columns is-mobile is-vcentered mb-0">
                 <div className="column is-6">
@@ -400,6 +509,8 @@ export function CrewForm() {
                     isSeasonLockedFromUrl={Boolean(urlSeasonId)}
                     onChange={handleChange}
                     onFieldValueChange={handleFieldValueChange}
+                    onSelectSkipper={handleSelectSkipper}
+                    onSelectShip={handleSelectShip}
                   />
                 ) : (
                   <CrewStepTwo
@@ -409,13 +520,15 @@ export function CrewForm() {
                     onAddMember={handleAddMember}
                     onRemoveMember={handleRemoveMember}
                     onMemberChange={handleMemberChange}
+                    onSelectMember={handleSelectMember}
                     onAddSponsor={handleAddSponsor}
                     onRemoveSponsor={handleRemoveSponsor}
                     onSponsorChange={handleSponsorChange}
+                    onSelectSponsor={handleSelectSponsor}
                   />
                 )}
 
-               <div
+                <div
                   className="level is-mobile mt-5 pt-4"
                   style={{ borderTop: '1px solid #edf2f7' }}
                 >
@@ -453,7 +566,7 @@ export function CrewForm() {
                           className="button is-link"
                           onClick={handleNextStep}
                         >
-                          <span>Next: Members &amp; Sponsors</span>
+                          <span>Next</span>
                           <span className="icon is-small ml-1">
                             <ArrowRightIcon />
                           </span>
