@@ -35,6 +35,7 @@ function App() {
         <Route path="/crews" element={<CrewList />} />
         <Route path="/crews/new" element={<CrewForm />} />
         <Route path="/crews/:id" element={<CrewDetail />} />
+        <Route path="/crews/:id/edit" element={<CrewForm />} />
 
         <Route path="*" element={<NotFound />} />
       </Route>

@@ -114,6 +114,18 @@ CREATE TABLE season_clubs (
     FOREIGN KEY (club_id) REFERENCES clubs(club_id)
 );
 
+CREATE TABLE season_club_members (
+    season_club_member_id INT AUTO_INCREMENT PRIMARY KEY,
+    season_id INT NOT NULL,
+    club_id INT NOT NULL,
+    member_id INT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_season_club_member UNIQUE (season_id, club_id, member_id),
+    CONSTRAINT fk_scm_season FOREIGN KEY (season_id) REFERENCES seasons(season_id),
+    CONSTRAINT fk_scm_club FOREIGN KEY (club_id) REFERENCES clubs(club_id),
+    CONSTRAINT fk_scm_member FOREIGN KEY (member_id) REFERENCES club_members(member_id)
+);
+
 CREATE TABLE points (
     point_id INT AUTO_INCREMENT,
     point_value INT,
@@ -156,7 +168,8 @@ ALTER TABLE stages
 
 ALTER TABLE ship_sponsors
     ADD COLUMN season_id INT NULL,
-    ADD CONSTRAINT fk_ship_sponsors_season FOREIGN KEY (season_id) REFERENCES seasons(season_id);
+    ADD CONSTRAINT fk_ship_sponsors_season FOREIGN KEY (season_id) REFERENCES seasons(season_id),
+    ADD CONSTRAINT uq_ship_sponsors_ship_sponsor_season UNIQUE (ship_id, sponsor_id, season_id);
 
 ALTER TABLE clubs ADD CONSTRAINT uq_clubs_club_name UNIQUE (club_name);
 
@@ -196,6 +209,47 @@ LEFT JOIN port_distances pd
     ON pd.port_a_id = LEAST(s.starting_port, s.finishing_port)
     AND pd.port_b_id = GREATEST(s.starting_port, s.finishing_port)
 WHERE s.deleted_at IS NULL;
+
+CREATE OR REPLACE VIEW v_crews AS
+SELECT
+    sc.season_club_id,
+    sc.season_id,
+    se.season_name,
+    se.season_year,
+    se.status AS season_status,
+    c.club_id,
+    c.club_name AS club,
+    COALESCE(sk.skipper_name, '') AS skipper,
+    COALESCE(sk.gender, '') AS gender,
+    sh.ship_id,
+    COALESCE(sh.ship_name, '') AS ship,
+    COALESCE(mc.members_count, 0) AS membersCount,
+    COALESCE(spc.sponsors_count, 0) AS sponsorsCount
+FROM season_clubs sc
+JOIN seasons se ON se.season_id = sc.season_id
+JOIN clubs c ON c.club_id = sc.club_id
+LEFT JOIN skippers sk ON sk.skipper_id = c.skipper_id
+LEFT JOIN ships sh ON sh.club_id = c.club_id
+LEFT JOIN (
+    SELECT
+        season_id,
+        club_id,
+        COUNT(DISTINCT member_id) AS members_count
+    FROM season_club_members
+    GROUP BY season_id, club_id
+) mc
+    ON mc.season_id = sc.season_id
+   AND mc.club_id = sc.club_id
+LEFT JOIN (
+    SELECT
+        season_id,
+        ship_id,
+        COUNT(DISTINCT sponsor_id) AS sponsors_count
+    FROM ship_sponsors
+    GROUP BY season_id, ship_id
+) spc
+    ON spc.season_id = sc.season_id
+   AND spc.ship_id = sh.ship_id;
 
 CREATE OR REPLACE VIEW v_rankings AS
 SELECT

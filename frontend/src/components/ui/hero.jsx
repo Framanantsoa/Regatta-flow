@@ -1,46 +1,39 @@
 import { Button } from "./button";
 
 export function Hero() {
-    return (
-        <section className="hero rf-hero-sea p-5 p-md-6">
-            <div className="columns is-vcentered is-variable is-6">
-                <div className="column is-12-tablet is-7-desktop">
-                    <span className="tag is-info is-light is-rounded is-medium mb-4 has-text-weight-semibold">
-                        Regatta Management &amp; Live Standings
-                    </span>
+  return (
+    <section className="hero rf-hero-sea py-6 px-4 py-7-desktop px-6-desktop">
+      {/* Subtle architectural background glow & grid */}
+      <div className="rf-hero-backdrop" aria-hidden="true"></div>
 
-                    <h1 className="title is-1-desktop is-2-tablet is-3-mobile has-text-white mb-4">
-                        Every Stage. Every Crossing.
-                        <br />
-                        <span className="has-text-info-light">Precision Regatta Standings.</span>
-                    </h1>
+      <div className="container is-max-desktop rf-hero-content has-text-centered">
+        <div className="rf-badge mb-5">
+          <span className="rf-pulse-dot" aria-hidden="true"></span>
+          <span>Regatta Management &amp; Live Standings</span>
+        </div>
 
-                    <p className="subtitle is-5 has-text-light mb-5" style={{ maxWidth: '40rem' }}>
-                        Follow live championship leaderboards, stage schedules between ports, elapsed race times,
-                        and fleet performance in one unified dashboard.
-                    </p>
+        <h1 className="title rf-hero-title has-text-white mb-4">
+          Every Stage. Every Crossing.
+          <span className="rf-gradient-text is-block mt-1">
+            Precision Regatta Standings.
+          </span>
+        </h1>
 
-                    <div className="buttons are-medium">
-                        <Button to="/standings" variant="infoLink">
-                            View Live Standings
-                        </Button>
+        <p className="subtitle rf-hero-subtitle mx-auto mb-6">
+          Follow live championship leaderboards, stage schedules between ports,
+          elapsed race times, and fleet performance in one unified dashboard.
+        </p>
 
-                        <Button to="/stages" variant="lightOutlined">
-                            Upcoming Stages
-                        </Button>
-                    </div>
-                </div>
+        <div className="buttons rf-hero-buttons is-centered">
+          <Button to="/standings" variant="infoLink">
+            View Live Standings
+          </Button>
 
-                <div className="column is-12-tablet is-5-desktop">
-                    <img 
-                     src="/images/hero-1.webp"
-                     alt="Regatta boats racing across open sea water"
-                     className="rf-hero-img"
-                    />
-                </div>
-            </div>
-        </section>
-    );
+          <Button to="/stages" variant="lightOutlined">
+            Upcoming Stages
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
 }
-
-export default Hero();

@@ -136,6 +136,15 @@ export class CrewController extends ApiController
     const match = await crewService.findSponsorByName(name);
     return this.ok(res, match, 'Sponsor lookup completed');
   }
+
+  /**
+   * GET /api/crews/lookup/member?name=...
+   */
+  async lookupMember(req, res) {
+    const { name } = await this.parse(lookupNameQuerySchema, req.query);
+    const match = await crewService.findMemberByName(name);
+    return this.ok(res, match, 'Member lookup completed');
+  }
 }
 
 export default new CrewController();
