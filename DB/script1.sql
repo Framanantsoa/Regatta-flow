@@ -210,6 +210,47 @@ LEFT JOIN port_distances pd
     AND pd.port_b_id = GREATEST(s.starting_port, s.finishing_port)
 WHERE s.deleted_at IS NULL;
 
+CREATE OR REPLACE VIEW v_crews AS
+SELECT
+    sc.season_club_id,
+    sc.season_id,
+    se.season_name,
+    se.season_year,
+    se.status AS season_status,
+    c.club_id,
+    c.club_name AS club,
+    COALESCE(sk.skipper_name, '') AS skipper,
+    COALESCE(sk.gender, '') AS gender,
+    sh.ship_id,
+    COALESCE(sh.ship_name, '') AS ship,
+    COALESCE(mc.members_count, 0) AS membersCount,
+    COALESCE(spc.sponsors_count, 0) AS sponsorsCount
+FROM season_clubs sc
+JOIN seasons se ON se.season_id = sc.season_id
+JOIN clubs c ON c.club_id = sc.club_id
+LEFT JOIN skippers sk ON sk.skipper_id = c.skipper_id
+LEFT JOIN ships sh ON sh.club_id = c.club_id
+LEFT JOIN (
+    SELECT
+        season_id,
+        club_id,
+        COUNT(DISTINCT member_id) AS members_count
+    FROM season_club_members
+    GROUP BY season_id, club_id
+) mc
+    ON mc.season_id = sc.season_id
+   AND mc.club_id = sc.club_id
+LEFT JOIN (
+    SELECT
+        season_id,
+        ship_id,
+        COUNT(DISTINCT sponsor_id) AS sponsors_count
+    FROM ship_sponsors
+    GROUP BY season_id, ship_id
+) spc
+    ON spc.season_id = sc.season_id
+   AND spc.ship_id = sh.ship_id;
+
 CREATE OR REPLACE VIEW v_rankings AS
 SELECT
     r.ranking_id,

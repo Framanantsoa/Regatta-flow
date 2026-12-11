@@ -43,7 +43,8 @@ export function AutocompleteInput({
   }, []);
 
   useEffect(() => {
-    if (!lookupEndpoint || disabled) return;
+    // Only fetch/open while the user is actively focused on this input
+    if (!lookupEndpoint || disabled || !isFocused) return;
 
     if (skipFetchRef.current) {
       skipFetchRef.current = false;
@@ -73,7 +74,7 @@ export function AutocompleteInput({
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [value, lookupEndpoint, minChars, disabled]);
+  }, [value, lookupEndpoint, minChars, disabled, isFocused]);
 
   const handleSelect = (item) => {
     skipFetchRef.current = true;
@@ -159,7 +160,11 @@ export function AutocompleteInput({
             setIsFocused(true);
             if (suggestions.length > 0) setIsOpen(true);
           }}
-          onBlur={() => setIsFocused(false)}
+          onBlur={() => {
+            setIsFocused(false);
+            setIsOpen(false);
+            setActiveIndex(-1);
+          }}
           onKeyDown={handleKeyDown}
           disabled={disabled}
           style={{
@@ -198,7 +203,7 @@ export function AutocompleteInput({
         )}
       </div>
 
-      {isOpen && suggestions.length > 0 && (
+      {isOpen && isFocused && suggestions.length > 0 && (
         <div
           className="p-1 mt-1"
           style={{

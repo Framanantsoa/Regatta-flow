@@ -1,7 +1,7 @@
 import { PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { Button } from '../ui/button';
-import { TextInput } from '../form/form-fields';
-import { AutocompleteInput } from '../form/autocomplete-input';
+import AutocompleteInput from '../form/autocomplete-input';
+import FormInput from '../form/form-input';
 
 const MEMBER_GENDER_OPTIONS = [
   { value: 'MALE', label: 'Male' },
@@ -10,8 +10,7 @@ const MEMBER_GENDER_OPTIONS = [
 
 const SPONSOR_GENDER_OPTIONS = [
   { value: '', label: 'None / Org' },
-  { value: 'MALE', label: 'Male' },
-  { value: 'FEMALE', label: 'Female' },
+  ...MEMBER_GENDER_OPTIONS,
 ];
 
 export function CrewStepTwo({
@@ -73,22 +72,22 @@ export function CrewStepTwo({
           </div>
         ) : (
           members.map((member, index) => {
-            const isExistingMember = Boolean(member.member_id);
+            const isExistingMember = Boolean(member.isExisting);
             return (
               <div
                 key={member._key ?? index}
                 className="box has-background-white-bis p-3 mb-3"
-                style={{ border: '1px solid #e2e8f0' }}
+                style={{ border: '1px solid #e2e8f0', borderRadius: '10px' }}
               >
                 <div className="level is-mobile mb-2">
                   <div className="level-left">
                     <div className="tags mb-0">
-                      <span className="tag is-info is-light has-text-weight-semibold">
+                      <span className="tag is-info is-light is-rounded has-text-weight-semibold">
                         Member #{index + 1}
                       </span>
                       {isExistingMember && (
-                        <span className="tag is-success is-light has-text-weight-semibold">
-                          Existing #{member.member_id}
+                        <span className="tag is-success is-light is-rounded has-text-weight-semibold">
+                          Existing member selected
                         </span>
                       )}
                     </div>
@@ -126,8 +125,8 @@ export function CrewStepTwo({
 
                   {!isExistingMember && (
                     <>
-                      <div className="column is-4">
-                        <TextInput
+                      <div className="column is-3">
+                        <FormInput
                           id={`member_birthday_${index}`}
                           name={`member_birthday_${index}`}
                           label="Birthday"
@@ -140,32 +139,18 @@ export function CrewStepTwo({
                         />
                       </div>
 
-                      <div className="column is-3">
-                        <div className="field">
-                          <label className="label has-text-dark">Gender</label>
-                          <div className="buttons has-addons mt-1">
-                            {MEMBER_GENDER_OPTIONS.map((opt) => {
-                              const selected = member.gender === opt.value;
-                              return (
-                                <button
-                                  key={opt.value}
-                                  type="button"
-                                  className={`button is-small ${
-                                    selected ? 'is-link has-text-weight-semibold' : 'is-white'
-                                  }`}
-                                  onClick={() => onMemberChange(index, 'gender', opt.value)}
-                                >
-                                  {opt.label}
-                                </button>
-                              );
-                            })}
-                          </div>
-                          {fieldErrors[`members[${index}].gender`] && (
-                            <p className="help is-danger">
-                              {fieldErrors[`members[${index}].gender`]}
-                            </p>
-                          )}
-                        </div>
+                      <div className="column is-4">
+                        <FormInput
+                          id={`member_gender_${index}`}
+                          name={`member_gender_${index}`}
+                          label="Gender"
+                          type="radio"
+                          value={member.gender}
+                          options={MEMBER_GENDER_OPTIONS}
+                          onChange={(e) => onMemberChange(index, 'gender', e.target.value)}
+                          error={fieldErrors[`members[${index}].gender`]}
+                          required
+                        />
                       </div>
                     </>
                   )}
@@ -209,22 +194,22 @@ export function CrewStepTwo({
           </div>
         ) : (
           sponsors.map((sponsor, index) => {
-            const isExistingSponsor = Boolean(sponsor.sponsor_id);
+            const isExistingSponsor = Boolean(sponsor.isExisting);
             return (
               <div
                 key={sponsor._key ?? index}
                 className="box has-background-white-bis p-3 mb-3"
-                style={{ border: '1px solid #e2e8f0' }}
+                style={{ border: '1px solid #e2e8f0', borderRadius: '10px' }}
               >
                 <div className="level is-mobile mb-2">
                   <div className="level-left">
                     <div className="tags mb-0">
-                      <span className="tag is-link is-light has-text-weight-semibold">
+                      <span className="tag is-link is-light is-rounded has-text-weight-semibold">
                         Sponsor #{index + 1}
                       </span>
                       {isExistingSponsor && (
-                        <span className="tag is-success is-light has-text-weight-semibold">
-                          Existing #{sponsor.sponsor_id}
+                        <span className="tag is-success is-light is-rounded has-text-weight-semibold">
+                          Existing sponsor selected
                         </span>
                       )}
                     </div>
@@ -262,36 +247,21 @@ export function CrewStepTwo({
 
                   {!isExistingSponsor && (
                     <div className="column is-4">
-                      <div className="field">
-                        <label className="label has-text-dark">Gender (Optional)</label>
-                        <div className="buttons has-addons mt-1">
-                          {SPONSOR_GENDER_OPTIONS.map((opt) => {
-                            const selected = (sponsor.gender ?? '') === opt.value;
-                            return (
-                              <button
-                                key={opt.label}
-                                type="button"
-                                className={`button is-small ${
-                                  selected ? 'is-link has-text-weight-semibold' : 'is-white'
-                                }`}
-                                onClick={() => onSponsorChange(index, 'gender', opt.value)}
-                              >
-                                {opt.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        {fieldErrors[`sponsors[${index}].gender`] && (
-                          <p className="help is-danger">
-                            {fieldErrors[`sponsors[${index}].gender`]}
-                          </p>
-                        )}
-                      </div>
+                      <FormInput
+                        id={`sponsor_gender_${index}`}
+                        name={`sponsor_gender_${index}`}
+                        label="Gender (Optional)"
+                        type="radio"
+                        value={sponsor.gender ?? ''}
+                        options={SPONSOR_GENDER_OPTIONS}
+                        onChange={(e) => onSponsorChange(index, 'gender', e.target.value)}
+                        error={fieldErrors[`sponsors[${index}].gender`]}
+                      />
                     </div>
                   )}
 
                   <div className={isExistingSponsor ? 'column is-4' : 'column is-3'}>
-                    <TextInput
+                    <FormInput
                       id={`spent_money_${index}`}
                       name={`spent_money_${index}`}
                       label="Spent Money (Optional)"

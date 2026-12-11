@@ -11,6 +11,7 @@ import {
   Category,
   Ship,
   ShipSponsor,
+  VCrew,
 } from '../models/index.js';
 import { AppError } from '../utils/apiResponse.js';
 import 'dotenv/config';
@@ -142,13 +143,13 @@ async findClubByName(clubName) {
     const searchTerm = String(filters.search ?? '').trim();
 
     const where = {};
+
     if (filters.season_id) {
       where.season_id = Number(filters.season_id);
     }
 
-    const seasonWhere = {};
     if (filters.season_year) {
-      seasonWhere.season_year = Number(filters.season_year);
+      where.season_year = Number(filters.season_year);
     }
 
     if (searchTerm) {
@@ -156,94 +157,32 @@ async findClubByName(clubName) {
       const pattern = { [Op.like]: `%${escaped}%` };
 
       where[Op.or] = [
-        { '$club.club_name$': pattern },
-        { '$club.skipper.skipper_name$': pattern },
-        { '$club.ships.ship_name$': pattern },
-        { '$season.season_name$': pattern },
+        { club: pattern },
+        { skipper: pattern },
+        { ship: pattern },
+        { season_name: pattern },
       ];
     }
 
-    const { rows: seasonClubRows, count } = await SeasonClub.findAndCountAll({
+    const { rows: crewRows, count } = await VCrew.findAndCountAll({
       where,
-      subQuery: false,
-      include: [
-        {
-          model: Season,
-          as: 'season',
-          attributes: ['season_id', 'season_name', 'season_year', 'status'],
-          where: Object.keys(seasonWhere).length ? seasonWhere : undefined,
-          required: true,
-        },
-        {
-          model: Club,
-          as: 'club',
-          required: true,
-          include: [
-            {
-              model: Skipper,
-              as: 'skipper',
-              required: false,
-            },
-            {
-              model: SeasonClubMember,
-              as: 'seasonClubMembers',
-              required: false,
-              where: filters.season_id
-                ? { season_id: Number(filters.season_id) }
-                : undefined,
-            },
-            {
-              model: Ship,
-              as: 'ships',
-              required: false,
-              include: [
-                {
-                  model: ShipSponsor,
-                  as: 'shipSponsors',
-                  required: false,
-                  where: filters.season_id
-                    ? { season_id: Number(filters.season_id) }
-                    : undefined,
-                },
-              ],
-            },
-          ],
-        },
-      ],
-      distinct: true,
       limit,
       offset,
       order: [['season_club_id', 'DESC']],
     });
 
-    const rows = seasonClubRows.flatMap((sc) => {
-      const club = sc.club;
-      const skipper = club?.skipper;
-      const seasonMembers = (club?.seasonClubMembers ?? []).filter(
-        (scm) => Number(scm.season_id) === Number(sc.season_id)
-      );
-      const membersCount = seasonMembers.length;
-      const ships = club?.ships?.length ? club.ships : [null];
-
-      return ships.map((ship) => {
-        const matchingSponsors = (ship?.shipSponsors ?? []).filter(
-          (sp) => Number(sp.season_id) === Number(sc.season_id)
-        );
-
-        return {
-          club_id: club.club_id,
-          ship_id: ship?.ship_id ?? null,
-          season_id: sc.season.season_id,
-          skipper: skipper?.skipper_name ?? '',
-          gender: skipper?.gender ?? '',
-          club: club.club_name,
-          ship: ship?.ship_name ?? '',
-          membersCount,
-          sponsorsCount: matchingSponsors.length,
-          season: sc.season.season_name,
-        };
-      });
-    });
+    const rows = crewRows.map((row) => ({
+      club_id: row.club_id,
+      ship_id: row.ship_id ?? null,
+      season_id: row.season_id,
+      skipper: row.skipper ?? '',
+      gender: row.gender ?? '',
+      club: row.club,
+      ship: row.ship ?? '',
+      membersCount: Number(row.membersCount ?? 0),
+      sponsorsCount: Number(row.sponsorsCount ?? 0),
+      season: row.season_name,
+    }));
 
     return { rows, count, page, limit };
   }

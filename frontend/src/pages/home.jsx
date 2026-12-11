@@ -1,6 +1,7 @@
 import '../assets/css/home.css';
 import { FeatureCard } from '../components/card/feature-card';
 import { Hero } from '../components/ui/hero';
+import { QuickStat } from '../components/ui/quick-stat';
 
 const HIGHLIGHTS = [
   {
@@ -42,23 +43,17 @@ const QUICK_STATS = [
 export function Home() {
     return (
         <div>
-        {/* Hero Banner */}
             <Hero />
 
             {/* Quick Telemetry Strip */}
             <section className="section py-5 px-0">
                 <div className="columns is-multiline is-mobile">
-                {QUICK_STATS.map((stat) => (
-                    <div key={stat.label} className="column is-6-mobile is-3-desktop">
-                        <div
-                            className="box has-background-info-light has-text-centered py-4"
-                            style={{ height: '100%' }}
-                        >
-                            <p className="heading has-text-info-dark">{stat.label}</p>
-                            <p className="title is-5 has-text-link-dark mb-0">{stat.value}</p>
-                        </div>
-                    </div>
-                ))}
+                    {QUICK_STATS.map((stat, i) => (
+                        <QuickStat key={stat.label ?? i}
+                         label={stat.label} 
+                         value={stat.value} 
+                        />
+                    ))}
                 </div>
             </section>
 

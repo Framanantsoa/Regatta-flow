@@ -1,5 +1,6 @@
-import { SelectInput, TextInput } from '../form/form-fields';
-import { AutocompleteInput } from '../form/autocomplete-input';
+import AutocompleteInput from '../form/autocomplete-input';
+import FormInput from '../form/form-input';
+import FormSelect from '../form/form-select';
 
 const GENDER_OPTIONS = [
   { value: 'MALE', label: 'Male' },
@@ -22,8 +23,8 @@ export function CrewStepOne({
     label: `${s.season_name} (${s.status})`,
   }));
 
-  const isExistingSkipper = Boolean(form.skipper_id);
-  const isExistingShip = Boolean(form.ship_id);
+  const isExistingSkipper = Boolean(form.isExistingSkipper);
+  const isExistingShip = Boolean(form.isExistingShip);
 
   return (
     <div>
@@ -39,7 +40,7 @@ export function CrewStepOne({
       {/* Season */}
       <div className="columns">
         <div className="column is-half">
-          <SelectInput
+          <FormSelect
             id="season_id"
             name="season_id"
             label="Season"
@@ -49,6 +50,7 @@ export function CrewStepOne({
             options={seasonOptions}
             error={fieldErrors.season_id}
             disabled={isSeasonLockedFromUrl}
+            required
           />
           {isSeasonLockedFromUrl && (
             <p className="help is-info">Pre-selected from URL season parameter.</p>
@@ -63,13 +65,13 @@ export function CrewStepOne({
         <h3 className="title is-6 is-italic has-text-grey mb-0">Skipper Details</h3>
         {isExistingSkipper && (
           <span className="tag is-success is-light is-rounded has-text-weight-semibold">
-            Existing skipper #{form.skipper_id} selected
+            Existing skipper selected
           </span>
         )}
       </div>
 
       <div className="columns is-multiline">
-        <div className={isExistingSkipper ? 'column is-12' : 'column is-6'}>
+        <div className={isExistingSkipper ? 'column is-12' : 'column is-5'}>
           <AutocompleteInput
             id="skipper_name"
             name="skipper_name"
@@ -87,7 +89,7 @@ export function CrewStepOne({
         {!isExistingSkipper && (
           <>
             <div className="column is-3">
-              <TextInput
+              <FormInput
                 id="birthday"
                 name="birthday"
                 label="Birthday"
@@ -98,32 +100,18 @@ export function CrewStepOne({
               />
             </div>
 
-            <div className="column is-3">
-              <div className="field">
-                <label className="label has-text-dark">
-                  Gender <span className="has-text-danger">*</span>
-                </label>
-                <div className="buttons has-addons mt-1">
-                  {GENDER_OPTIONS.map((opt) => {
-                    const selected = form.gender === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        className={`button is-small ${
-                          selected ? 'is-link has-text-weight-semibold' : 'is-light'
-                        }`}
-                        onClick={() => onFieldValueChange('gender', opt.value)}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                {fieldErrors.gender && (
-                  <p className="help is-danger">{fieldErrors.gender}</p>
-                )}
-              </div>
+            <div className="column is-4">
+              <FormInput
+                id="gender"
+                name="gender"
+                label="Gender"
+                type="radio"
+                value={form.gender}
+                options={GENDER_OPTIONS}
+                onChange={(e) => onFieldValueChange('gender', e.target.value)}
+                error={fieldErrors.gender}
+                required
+              />
             </div>
           </>
         )}
@@ -136,7 +124,7 @@ export function CrewStepOne({
         <h3 className="title is-6 is-italic has-text-grey mb-0">Club & Ship Registration</h3>
         {isExistingShip && (
           <span className="tag is-success is-light is-rounded has-text-weight-semibold">
-            Existing ship #{form.ship_id} selected
+            Existing ship selected
           </span>
         )}
       </div>
@@ -174,7 +162,7 @@ export function CrewStepOne({
         {!isExistingShip && (
           <>
             <div className="column is-4">
-              <TextInput
+              <FormInput
                 id="ship_size"
                 name="ship_size"
                 label="Ship Size (m — optional)"
@@ -182,7 +170,7 @@ export function CrewStepOne({
                 step="0.01"
                 min="0"
                 placeholder="Leave empty if unknown"
-                value={form.ship_size}
+                value={form.ship_size ?? null}
                 onChange={onChange}
                 error={fieldErrors.ship_size}
               />
@@ -190,7 +178,7 @@ export function CrewStepOne({
 
             <div className="column is-8">
               <div className="field">
-                <label className="label has-text-dark">
+                <label className="label is-size-7 has-text-weight-semibold has-text-grey-darker mb-1">
                   Ship Category <span className="has-text-danger">*</span>
                 </label>
                 <div className="columns is-multiline is-mobile mt-1">
@@ -205,6 +193,7 @@ export function CrewStepOne({
                           }`}
                           style={{
                             border: selected ? '1px solid #485fc7' : '1px solid #e2e8f0',
+                            borderRadius: '10px',
                           }}
                         >
                           <input
@@ -224,7 +213,7 @@ export function CrewStepOne({
                   })}
                 </div>
                 {fieldErrors.category_id && (
-                  <p className="help is-danger">{fieldErrors.category_id}</p>
+                  <p className="help is-danger mt-1">{fieldErrors.category_id}</p>
                 )}
               </div>
             </div>

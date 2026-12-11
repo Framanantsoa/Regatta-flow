@@ -14,6 +14,7 @@ import defineShipSponsor from './ShipSponsor.js';
 import definePoint from './Point.js';
 import defineRanking from './Ranking.js';
 import defineVStage from './VStage.js';
+import defineVCrew from './VCrew.js';
 import defineVRanking from './VRanking.js';
 import defineSeasonClubMember from './SeasonClubMember.js';
 
@@ -33,6 +34,7 @@ const ShipSponsor = defineShipSponsor(db);
 const Point = definePoint(db);
 const Ranking = defineRanking(db);
 const VStage = defineVStage(db);
+const VCrew = defineVCrew(db);
 const VRanking = defineVRanking(db);
 
 // Port <-> PortDistance
@@ -150,5 +152,6 @@ export {
   Point,
   Ranking,
   VStage,
+  VCrew,
   VRanking,
 };
